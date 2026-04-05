@@ -32,7 +32,6 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-
 # ── Wrapper modules for clean ONNX export ────────────────────────────
 
 
@@ -154,8 +153,7 @@ def _validate_onnx(
             err = float(np.max(np.abs(pt_tensor.numpy() - onnx_outputs[i])))
             max_err = max(max_err, err)
         return max_err
-    else:
-        return float(np.max(np.abs(pt_out.numpy() - onnx_outputs[0])))
+    return float(np.max(np.abs(pt_out.numpy() - onnx_outputs[0])))
 
 
 # ── Main export ─────────────────────────────────────────────────────

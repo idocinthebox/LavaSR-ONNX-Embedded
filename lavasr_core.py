@@ -57,9 +57,7 @@ class LavaSROnnxRunner:
         # Validate required models exist
         missing = [f for f in REQUIRED_FILES if not (self.model_dir / f).exists()]
         if missing:
-            raise RuntimeError(
-                f"Missing required model files in {self.model_dir}: {missing}"
-            )
+            raise RuntimeError(f"Missing required model files in {self.model_dir}: {missing}")
 
         providers = self._select_providers(self.provider_hint)
 
@@ -92,7 +90,7 @@ class LavaSROnnxRunner:
     def enhance_file(
         self,
         input_wav: str,
-        output_wav: Optional[str] = None,
+        output_wav: str | None = None,
         denoise: bool = False,
         cutoff_hz: float = 4000.0,
     ) -> str:
@@ -167,9 +165,7 @@ class LavaSROnnxRunner:
 
         # Spec head — may have two separate outputs (real, imag)
         input_name = self._head_session.get_inputs()[0].name
-        head_outputs = self._head_session.run(
-            None, {input_name: hidden.astype(np.float32, copy=False)}
-        )
+        head_outputs = self._head_session.run(None, {input_name: hidden.astype(np.float32, copy=False)})
         if len(head_outputs) >= 2:
             real = head_outputs[0][0]  # [F, T]
             imag = head_outputs[1][0]
@@ -178,7 +174,10 @@ class LavaSROnnxRunner:
             complex_spec = _decode_complex_spec(head_outputs[0], freq_bins=spec.shape[0])
 
         restored = _istft_complex(
-            complex_spec, ENHANCER_SAMPLE_RATE, ENHANCER_N_FFT, ENHANCER_HOP,
+            complex_spec,
+            ENHANCER_SAMPLE_RATE,
+            ENHANCER_N_FFT,
+            ENHANCER_HOP,
             target_len=waveform.shape[0],
         )
         return restored
@@ -220,14 +219,15 @@ class LavaSROnnxRunner:
         spec_out = spec_out.T.astype(np.complex64)
 
         return _istft_complex(
-            spec_out, 16000, DENOISER_N_FFT, DENOISER_HOP,
+            spec_out,
+            16000,
+            DENOISER_N_FFT,
+            DENOISER_HOP,
             target_len=waveform.shape[0],
         )
 
     @staticmethod
-    def _run_session_with_fallback(
-        session: ort.InferenceSession, tensor: np.ndarray
-    ) -> np.ndarray:
+    def _run_session_with_fallback(session: ort.InferenceSession, tensor: np.ndarray) -> np.ndarray:
         input_name = session.get_inputs()[0].name
 
         def _run(x: np.ndarray) -> np.ndarray:
@@ -288,9 +288,7 @@ def _resample(audio: np.ndarray, src_sr: int, dst_sr: int) -> np.ndarray:
     return signal.resample_poly(audio, up=up, down=down).astype(np.float32)
 
 
-def _stft_complex(
-    wave: np.ndarray, sample_rate: int, n_fft: int, hop: int
-) -> np.ndarray:
+def _stft_complex(wave: np.ndarray, sample_rate: int, n_fft: int, hop: int) -> np.ndarray:
     _, _, spec = signal.stft(
         wave,
         fs=sample_rate,
@@ -310,7 +308,7 @@ def _istft_complex(
     sample_rate: int,
     n_fft: int,
     hop: int,
-    target_len: Optional[int] = None,
+    target_len: int | None = None,
 ) -> np.ndarray:
     _, wav = signal.istft(
         spec,

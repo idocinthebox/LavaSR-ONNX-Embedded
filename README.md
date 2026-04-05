@@ -155,12 +155,15 @@ Input WAV (16 kHz)
 ## Design Decisions
 
 ### Embedded Weights (vs external .data files)
+
 By default, `torch.onnx.export` creates external `.data` files for large tensors. We use `do_constant_folding=True` which embeds weights directly in the ONNX protobuf. This gives ~10% DirectML speedup because the runtime doesn't need to open/mmap a separate file.
 
 ### Static Denoiser Shapes (vs dynamic axes)
+
 The denoiser is exported with fully static input shape `[1, 2, 63, 257]` (no dynamic axes). This allows DirectML to compile an optimized execution plan at session creation time, yielding 45% faster inference compared to dynamic shapes. The runner handles variable-length audio by chunking into 63-frame segments with overlap-add.
 
 ### Two-Output Spec Head
+
 The spec head outputs separate `(real, imag)` tensors instead of a single packed `[B, 2050, T]` tensor. This avoids complex number handling in ONNX and is compatible with all execution providers.
 
 ## Acknowledgments
