@@ -1,0 +1,17 @@
+# Audio processing
+enhancer_sample_rate: 44100
+output_sample_rate: 48000
+enhancer_n_fft: 2048
+enhancer_hop: 512
+enhancer_mels: 80
+denoiser_n_fft: 512
+denoiser_hop: 256
+denoiser_chunk_frames: 63
+
+# Spectral merge
+merge_cutoff_hz: 4000
+merge_transition_bins: 1024
+
+# Mel filterbank
+mel_fmin: 0.0
+mel_fmax: 8000.0
